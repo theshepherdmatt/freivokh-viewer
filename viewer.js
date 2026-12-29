@@ -37,6 +37,9 @@ function historicalFinish(mat,m,ob){
   mat.color.setRGB(.009,.012,.014);mat.transmission=0;mat.transparent=true;
   mat.opacity=.77;mat.depthWrite=false;mat.roughness=.24;mat.specularIntensity=.36;mat.envMapIntensity=.32;
  }
+ if(dark02&&/^(?:G\.[123] Record support insert|E Rotating PTFE thrust bearing and record locator)$/.test(ob.name)){
+  mat.color.setRGB(.024,.028,.031);mat.roughness=.52;mat.metalness=0;mat.envMapIntensity=.36;
+ }
  if(dark02&&metal){mat.envMapIntensity=.43;mat.roughness=.48;}
  // Composite original acrylic layers directly: screen-space refraction cannot see other glass layers.
  if(original&&acrylic){const brown=/dark brown/i.test(m.name);mat.transmission=0;mat.transparent=true;mat.depthWrite=false;mat.opacity=brown?.88:1;mat.color.setRGB(...(brown?[.055,.018,.006]:[.58,.65,.68]));mat.roughness=.11;mat.specularIntensity=.45;mat.envMapIntensity=.32;
