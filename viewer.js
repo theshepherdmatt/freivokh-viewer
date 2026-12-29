@@ -43,7 +43,10 @@ function historicalFinish(mat,m,ob){
  if(dark02&&metal){mat.envMapIntensity=.43;mat.roughness=.48;}
  // Composite original acrylic layers directly: screen-space refraction cannot see other glass layers.
  if(original&&acrylic){const brown=/dark brown/i.test(m.name);mat.transmission=0;mat.transparent=true;mat.depthWrite=false;mat.opacity=brown?.88:1;mat.color.setRGB(...(brown?[.055,.018,.006]:[.58,.65,.68]));mat.roughness=.11;mat.specularIntensity=.45;mat.envMapIntensity=.32;
-  if(!brown){mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat acrylicFresnel = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);\ndiffuseColor.a *= mix(0.14, 0.68, acrylicFresnel);')};mat.customProgramCacheKey=()=> 'original-layered-acrylic-v1';}
+  if(!brown){
+   // Give the clear platter and drive wheel more body without brightening grazing reflections.
+   mat.opacity=/^D[14] /.test(ob.name)?.38:.28;
+   mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat acrylicFresnel = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);\ndiffuseColor.a = mix(diffuseColor.a, 0.68, acrylicFresnel);')};mat.customProgramCacheKey=()=> 'original-layered-acrylic-v2';}
  }
  if(!acrylic&&m.trans>.5){mat.transmission=.8;mat.thickness=.003;mat.ior=1.45;mat.roughness=.12;}
 }
@@ -57,6 +60,27 @@ if(model.finishProfile==='original-brushed'&&ob.materials.some(m=>/clear cast ac
 return mesh}
 
 for(const ob of data){if(/^(Motor lead|DC input lead|Tonearm signal cable)/i.test(ob.name))continue;const mesh=createMesh(ob);mesh.userData.explodeY=ob.explode_y||0;motionParts.push(mesh);(ob.rotating?platter:root).add(mesh)}
+// The historical export placed the dial ridges in a different coordinate frame.
+// Fit the ring rigidly to the actual dial centre and shaft axis, in viewer metres.
+function seatDialKnurl(root){
+ const centre=name=>{
+  const g=root.getObjectByName(name)?.geometry;
+  if(!g)return null;
+  g.computeBoundingBox();return g.boundingBox.getCenter(new THREE.Vector3());
+ };
+ const dial=centre('Reference arm broad rear adjustment dial'),shaft=centre('Reference arm dial threaded end');
+ const ridges=root.children.filter(m=>/^Reference dial edge knurl \d{2}$/.test(m.name));
+ if(!dial||!shaft||ridges.length!==80)return;
+ const [a,b,c,d]=['00','20','40','60'].map(id=>centre('Reference dial edge knurl '+id));
+ const origin=a.clone().lerp(c,.5);
+ const normal=a.sub(c).cross(b.sub(d)).normalize(),axis=dial.clone().sub(shaft).normalize();
+ if(normal.dot(axis)<0)normal.negate();
+ const rotation=new THREE.Quaternion().setFromUnitVectors(normal,axis);
+ const transform=new THREE.Matrix4().makeRotationFromQuaternion(rotation);
+ transform.setPosition(dial.sub(origin.applyQuaternion(rotation)));
+ for(const ridge of ridges)ridge.geometry.applyMatrix4(transform);
+}
+if(model.id==='original')seatDialKnurl(root);
 // Fine printed crosshair on the spirit-level cover; leave the bubble unobscured.
 const levelCover=data.find(o=>o.name==='R Transparent spirit level cover');
 if(levelCover){const positions=typed(levelCover.position,Float32Array),box=new THREE.Box3();for(let i=0;i<positions.length;i+=3)box.expandByPoint(new THREE.Vector3(positions[i],positions[i+1],positions[i+2]));const center=box.getCenter(new THREE.Vector3()),markY=box.max.y+.00012,crosshair=new THREE.Group(),ink=new THREE.MeshBasicMaterial({color:0x294035});
