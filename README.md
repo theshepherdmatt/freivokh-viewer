@@ -1,6 +1,6 @@
 # Freivokh Audio — interactive model viewer
 
-Interactive presentation of Modular Master V2. Rotate, zoom, switch views, explode/reassemble, spin the platter and show the translucent record.
+Interactive presentation of Modular Master V3.3. Rotate, zoom, switch views, explode/reassemble, spin the platter and show the translucent record.
 
 This repository contains the browser viewer and exported presentation geometry. The Blender source models and original design documents are maintained separately.
 
