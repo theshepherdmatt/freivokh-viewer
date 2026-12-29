@@ -1,0 +1,41 @@
+[
+  {
+    "id": "v33",
+    "label": "Modular Master V3.3",
+    "file": "model-v3.json.gz",
+    "explode": true,
+    "sourceMaterials": false
+  },
+  {
+    "id": "v2",
+    "label": "Modular Master V2",
+    "file": "model-v2.json.gz",
+    "explode": true,
+    "sourceMaterials": false,
+    "motorRoute": "motor-lead-route.json"
+  },
+  {
+    "id": "original",
+    "label": "Original Transcriptor \u00b7 Model 01",
+    "file": "model-original.json.gz",
+    "explode": false,
+    "sourceMaterials": true,
+    "source": "model-master/transcriptor-original-model-01/Transcriptor-Original-Model-01.blend"
+  },
+  {
+    "id": "model02",
+    "label": "Model 02 \u00b7 Dark Mode",
+    "file": "model-02.json.gz",
+    "explode": false,
+    "sourceMaterials": true,
+    "source": "model-master/transcriptor-model-02/Transcriptor-Model-02-Dark-Mode.blend"
+  },
+  {
+    "id": "model03",
+    "label": "Model 03 \u00b7 Straight Ended Chassis",
+    "file": "model-03.json.gz",
+    "explode": false,
+    "sourceMaterials": true,
+    "source": "model-master/transcriptor-model-03/Transcriptor-Model-03-Straight-Ended-Chassis.blend"
+  }
+]
