@@ -1,10 +1,36 @@
 [
   {
-    "id": "v33",
-    "label": "Modular Master V3.3",
-    "file": "model-v3.json.gz",
-    "explode": true,
-    "sourceMaterials": false
+    "id": "original",
+    "label": "Ken’s Transcriptor · Model 01",
+    "file": "model-original.json.gz",
+    "explode": false,
+    "sourceMaterials": true,
+    "source": "model-master/transcriptor-original-model-01/Transcriptor-Original-Model-01.blend",
+    "stage": "Original design · 3D reconstruction",
+    "note": "Reconstructed from Ken Freivokh’s original thesis drawings and measurements. The tonearm and some details are interpreted from photographs.",
+    "finishProfile": "original-brushed"
+  },
+  {
+    "id": "model02",
+    "label": "Model 02 · Dark Mode",
+    "file": "model-02.json.gz",
+    "explode": false,
+    "sourceMaterials": true,
+    "source": "model-master/transcriptor-model-02/Transcriptor-Model-02-Dark-Mode.blend",
+    "stage": "Finish development",
+    "note": "The rounded Transcriptor chassis explored in smoked black acrylic and charcoal metal, with green control accents.",
+    "finishProfile": "dark-satin"
+  },
+  {
+    "id": "model03",
+    "label": "Model 03 · Straight Ended Chassis",
+    "file": "model-03.json.gz",
+    "explode": false,
+    "sourceMaterials": true,
+    "source": "model-master/transcriptor-model-03/Transcriptor-Model-03-Straight-Ended-Chassis.blend",
+    "stage": "Chassis development",
+    "note": "Straight chassis ends developed following Ken’s suggestion, with a revised tonearm and dark finishes.",
+    "finishProfile": "dark-satin"
   },
   {
     "id": "v2",
@@ -12,30 +38,19 @@
     "file": "model-v2.json.gz",
     "explode": true,
     "sourceMaterials": false,
-    "motorRoute": "motor-lead-route.json"
+    "motorRoute": "motor-lead-route.json",
+    "stage": "Modular development",
+    "note": "The design developed into a linked component assembly, with an exploded view of the suspension, bearing, platter and motor.",
+    "finishProfile": "modular-matte"
   },
   {
-    "id": "original",
-    "label": "Original Transcriptor \u00b7 Model 01",
-    "file": "model-original.json.gz",
-    "explode": false,
-    "sourceMaterials": true,
-    "source": "model-master/transcriptor-original-model-01/Transcriptor-Original-Model-01.blend"
-  },
-  {
-    "id": "model02",
-    "label": "Model 02 \u00b7 Dark Mode",
-    "file": "model-02.json.gz",
-    "explode": false,
-    "sourceMaterials": true,
-    "source": "model-master/transcriptor-model-02/Transcriptor-Model-02-Dark-Mode.blend"
-  },
-  {
-    "id": "model03",
-    "label": "Model 03 \u00b7 Straight Ended Chassis",
-    "file": "model-03.json.gz",
-    "explode": false,
-    "sourceMaterials": true,
-    "source": "model-master/transcriptor-model-03/Transcriptor-Model-03-Straight-Ended-Chassis.blend"
+    "id": "v33",
+    "label": "Modular Master V3.3",
+    "file": "model-v3.json.gz",
+    "explode": true,
+    "sourceMaterials": false,
+    "stage": "Latest development",
+    "note": "The latest modular study, with 12 mm acrylic plates, revised suspension caps and a pillar collar control.",
+    "finishProfile": "modular-matte"
   }
 ]
