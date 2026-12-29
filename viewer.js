@@ -4,11 +4,20 @@ const catalogue=await catalogueResponse.json(),requested=new URL(location.href).
 selector.replaceChildren();for(const item of catalogue){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;selector.append(option)}selector.value=model.id;selector.disabled=false;document.title='FREIVOKH · '+model.label;
 $('model-stage').textContent=model.stage||'';$('model-note').textContent=model.note||'';
 selector.onchange=()=>{const url=new URL(location.href);url.searchParams.set('model',selector.value);location.assign(url.href)};
+const dark02=model.id==='model02';
+document.documentElement.classList.toggle('dark-mode-02',dark02);
 document.body.classList.toggle('original-studio',model.id==='original');
 $('explode').hidden=!model.explode;document.querySelector('.options').classList.toggle('compact',!model.explode);
 
 renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;stage.prepend(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Interactive turntable. Drag to rotate; arrow keys rotate; plus and minus zoom.');
 const scene=new THREE.Scene();scene.background=new THREE.Color(model.id==='original'?0x41494b:0xefefeb);const camera=new THREE.PerspectiveCamera(35,1,.003,30);const root=new THREE.Group();scene.add(root);
+if(dark02){
+ const backdrop=document.createElement('canvas');backdrop.width=backdrop.height=512;
+ const ctx=backdrop.getContext('2d'),halo=ctx.createRadialGradient(256,280,0,256,280,355);
+ halo.addColorStop(0,'#485155');halo.addColorStop(.65,'#30383b');halo.addColorStop(1,'#202628');
+ ctx.fillStyle=halo;ctx.fillRect(0,0,512,512);
+ scene.background=new THREE.CanvasTexture(backdrop);scene.background.colorSpace=THREE.SRGBColorSpace;
+}
 const hdrInfo=new RGBELoader().parse(await(await fetch('studio.hdr')).arrayBuffer());const hdr=new THREE.DataTexture(hdrInfo.data,hdrInfo.width,hdrInfo.height,THREE.RGBAFormat,hdrInfo.type);hdr.colorSpace=THREE.LinearSRGBColorSpace;hdr.mapping=THREE.EquirectangularReflectionMapping;hdr.needsUpdate=true;const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(hdr).texture;pmrem.dispose();hdr.dispose();scene.add(new THREE.HemisphereLight(0xffffff,0xb9b6aa,.85));for(const [p,power]of[[[-.5,1,.5],1.5],[[.7,.5,-.4],.65]]){let l=new THREE.DirectionalLight(0xffffff,power);l.position.set(...p);scene.add(l)}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0xe8e9e3,roughness:.65}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.visible=false;scene.add(floor);
 function typed(b64,type){const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new type(b.buffer)}
@@ -23,6 +32,12 @@ function historicalFinish(mat,m,ob){
  mat.color.setRGB(...m.color);mat.metalness=m.metal;mat.roughness=m.rough;mat.specularIntensity=original?1:.3;mat.envMapIntensity=original?.85:.25;mat.transmission=0;mat.transparent=false;mat.opacity=1;mat.depthWrite=true;mat.side=THREE.FrontSide;
  if(metal){mat.roughness=original?(/chrome|polished/i.test(m.name)?.22:.34):.52;mat.roughnessMap=/concentric tool marks/i.test(m.name)?turnedFinish:brushedFinish;mat.envMapIntensity=original?1:.25;}
  if(acrylic){const brown=/dark brown/i.test(m.name),smoked=/black smoked|smoke grey/i.test(m.name);mat.metalness=0;mat.color.setRGB(1,1,1);mat.roughness=original?.065:.16;mat.transmission=original?.98:.88;mat.thickness=/D4|drive pulley/i.test(ob.name)?.019:.0095;mat.ior=1.49;mat.envMapIntensity=original?.75:.18;mat.attenuationColor.setRGB(...(brown?[.16,.047,.012]:smoked?[.12,.14,.13]:[.97,.99,1]));mat.attenuationDistance=brown?.012:smoked?.018:.8;}
+ // Let the other layers show through without washing the smoked plates out.
+ if(dark02&&/black smoked/i.test(m.name)){
+  mat.color.setRGB(.009,.012,.014);mat.transmission=0;mat.transparent=true;
+  mat.opacity=.77;mat.depthWrite=false;mat.roughness=.24;mat.specularIntensity=.36;mat.envMapIntensity=.32;
+ }
+ if(dark02&&metal){mat.envMapIntensity=.43;mat.roughness=.48;}
  // Composite original acrylic layers directly: screen-space refraction cannot see other glass layers.
  if(original&&acrylic){const brown=/dark brown/i.test(m.name);mat.transmission=0;mat.transparent=true;mat.depthWrite=false;mat.opacity=brown?.88:1;mat.color.setRGB(...(brown?[.055,.018,.006]:[.58,.65,.68]));mat.roughness=.11;mat.specularIntensity=.45;mat.envMapIntensity=.32;
   if(!brown){mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat acrylicFresnel = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);\ndiffuseColor.a *= mix(0.14, 0.68, acrylicFresnel);')};mat.customProgramCacheKey=()=> 'original-layered-acrylic-v1';}
