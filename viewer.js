@@ -1,17 +1,18 @@
 (async()=>{'use strict';const $=id=>document.getElementById(id),stage=$('stage');let renderer;try{
-const catalogueResponse=await fetch('models.json?v=parked-original-29');if(!catalogueResponse.ok)throw Error('Model catalogue unavailable');
+const catalogueResponse=await fetch('models.json?v=original-studio-29');if(!catalogueResponse.ok)throw Error('Model catalogue unavailable');
 const catalogue=await catalogueResponse.json(),requested=new URL(location.href).searchParams.get('model'),model=catalogue.find(m=>m.id===requested)||catalogue[0],selector=$('model-select');
 selector.replaceChildren();for(const item of catalogue){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;selector.append(option)}selector.value=model.id;selector.disabled=false;document.title='FREIVOKH · '+model.label;
 $('model-stage').textContent=model.stage||'';$('model-note').textContent=model.note||'';
 selector.onchange=()=>{const url=new URL(location.href);url.searchParams.set('model',selector.value);location.assign(url.href)};
+document.body.classList.toggle('original-studio',model.id==='original');
 $('explode').hidden=!model.explode;document.querySelector('.options').classList.toggle('compact',!model.explode);
 
 renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;stage.prepend(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Interactive turntable. Drag to rotate; arrow keys rotate; plus and minus zoom.');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xefefeb);const camera=new THREE.PerspectiveCamera(35,1,.003,30);const root=new THREE.Group();scene.add(root);
+const scene=new THREE.Scene();scene.background=new THREE.Color(model.id==='original'?0x41494b:0xefefeb);const camera=new THREE.PerspectiveCamera(35,1,.003,30);const root=new THREE.Group();scene.add(root);
 const hdrInfo=new RGBELoader().parse(await(await fetch('studio.hdr')).arrayBuffer());const hdr=new THREE.DataTexture(hdrInfo.data,hdrInfo.width,hdrInfo.height,THREE.RGBAFormat,hdrInfo.type);hdr.colorSpace=THREE.LinearSRGBColorSpace;hdr.mapping=THREE.EquirectangularReflectionMapping;hdr.needsUpdate=true;const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(hdr).texture;pmrem.dispose();hdr.dispose();scene.add(new THREE.HemisphereLight(0xffffff,0xb9b6aa,.85));for(const [p,power]of[[[-.5,1,.5],1.5],[[.7,.5,-.4],.65]]){let l=new THREE.DirectionalLight(0xffffff,power);l.position.set(...p);scene.add(l)}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0xe8e9e3,roughness:.65}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.visible=false;scene.add(floor);
 function typed(b64,type){const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new type(b.buffer)}
-const response=await fetch(''+model.file+'?v=parked-original-29');if(!response.ok)throw Error('Model file unavailable');const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text(),data=JSON.parse(raw),wheelMaterials=[];let triangles=0;
+const response=await fetch(''+model.file+'?v=original-studio-29');if(!response.ok)throw Error('Model file unavailable');const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text(),data=JSON.parse(raw),wheelMaterials=[];let triangles=0;
 const motionParts=[];const platter=new THREE.Group(),recordGroup=new THREE.Group();root.add(platter);platter.add(recordGroup);recordGroup.visible=false;
 // Fine directional machining detail, generated locally for the historical finishes.
 function machiningTexture(radial=false){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#eeeeee';ctx.fillRect(0,0,512,512);let seed=29;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
