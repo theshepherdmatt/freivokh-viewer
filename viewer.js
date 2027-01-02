@@ -20,7 +20,7 @@ const mat=new THREE.MeshPhysicalMaterial({color,metalness:0,roughness:isMetal?.6
 if(isAccent&&m.strength>0){mat.emissive.setRGB(.055,.12,.075);mat.emissiveIntensity=.08}if(isWheel){mat.color.setRGB(.045,.11,.07);mat.transmission=0;mat.roughness=.48;mat.emissiveIntensity=0}else if(isAcrylic){mat.transmission=0;mat.transparent=true;mat.opacity=/edges/i.test(m.name)?.62:.44;mat.depthWrite=false;mat.side=THREE.FrontSide}if(ob.name==='R Level target ring')mat.color.setRGB(.045,.07,.055);mat.name=m.name;if(isWheel)wheelMaterials.push(mat);return mat});const mesh=new THREE.Mesh(geo,mats);mesh.name=ob.name;
 // Outline only the three acrylic chassis plates, without triangulation or a wireframe.
 if(/^D[123] /.test(ob.name)){
- const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geo,35),new THREE.LineBasicMaterial({color:0x52695e,transparent:true,opacity:.60,depthWrite:false}));
+ const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geo,model.id==='original'?10:35),new THREE.LineBasicMaterial({color:0x52695e,transparent:true,opacity:.60,depthWrite:false}));
  outline.name='Chassis contour';mesh.add(outline);
 }
 return mesh}
