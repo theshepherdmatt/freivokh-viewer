@@ -1,62 +1,28 @@
 (async()=>{'use strict';const $=id=>document.getElementById(id),stage=$('stage');let renderer;try{
-const catalogueResponse=await fetch('models.json?v=original-studio-29');if(!catalogueResponse.ok)throw Error('Model catalogue unavailable');
+const catalogueResponse=await fetch('models.json?v=flat-chassis-8');if(!catalogueResponse.ok)throw Error('Model catalogue unavailable');
 const catalogue=await catalogueResponse.json(),requested=new URL(location.href).searchParams.get('model'),model=catalogue.find(m=>m.id===requested)||catalogue[0],selector=$('model-select');
-selector.replaceChildren();for(const item of catalogue){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;selector.append(option)}selector.value=model.id;selector.disabled=false;document.title='FREIVOKH · '+model.label;
-$('model-stage').textContent=model.stage||'';$('model-note').textContent=model.note||'';
+selector.replaceChildren();for(const item of catalogue.filter(m=>!m.archive||m.id===requested)){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;selector.append(option)}selector.value=model.id;selector.disabled=false;document.title='Chassis experiments · '+model.label;
+$('model-note').textContent=model.caption||'';$('dimensional-details').hidden=!model.dimensionalNote;$('dimensional-note').textContent=model.dimensionalNote||'';
+
 selector.onchange=()=>{const url=new URL(location.href);url.searchParams.set('model',selector.value);location.assign(url.href)};
-const dark02=model.id==='model02';
-document.documentElement.classList.toggle('dark-mode-02',dark02);
-document.body.classList.toggle('original-studio',model.id==='original');
 $('explode').hidden=!model.explode;document.querySelector('.options').classList.toggle('compact',!model.explode);
 
 renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;stage.prepend(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Interactive turntable. Drag to rotate; arrow keys rotate; plus and minus zoom.');
-const scene=new THREE.Scene();scene.background=new THREE.Color(model.id==='original'?0x41494b:0xefefeb);const camera=new THREE.PerspectiveCamera(35,1,.003,30);const root=new THREE.Group();scene.add(root);
-if(dark02){
- const backdrop=document.createElement('canvas');backdrop.width=backdrop.height=512;
- const ctx=backdrop.getContext('2d'),halo=ctx.createRadialGradient(256,280,0,256,280,355);
- halo.addColorStop(0,'#485155');halo.addColorStop(.65,'#30383b');halo.addColorStop(1,'#202628');
- ctx.fillStyle=halo;ctx.fillRect(0,0,512,512);
- scene.background=new THREE.CanvasTexture(backdrop);scene.background.colorSpace=THREE.SRGBColorSpace;
-}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xefefeb);const camera=new THREE.PerspectiveCamera(35,1,.003,30);const root=new THREE.Group();scene.add(root);
 const hdrInfo=new RGBELoader().parse(await(await fetch('studio.hdr')).arrayBuffer());const hdr=new THREE.DataTexture(hdrInfo.data,hdrInfo.width,hdrInfo.height,THREE.RGBAFormat,hdrInfo.type);hdr.colorSpace=THREE.LinearSRGBColorSpace;hdr.mapping=THREE.EquirectangularReflectionMapping;hdr.needsUpdate=true;const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(hdr).texture;pmrem.dispose();hdr.dispose();scene.add(new THREE.HemisphereLight(0xffffff,0xb9b6aa,.85));for(const [p,power]of[[[-.5,1,.5],1.5],[[.7,.5,-.4],.65]]){let l=new THREE.DirectionalLight(0xffffff,power);l.position.set(...p);scene.add(l)}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0xe8e9e3,roughness:.65}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.visible=false;scene.add(floor);
 function typed(b64,type){const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new type(b.buffer)}
-const response=await fetch(''+model.file+'?v=original-studio-29');if(!response.ok)throw Error('Model file unavailable');const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text(),data=JSON.parse(raw),wheelMaterials=[];let triangles=0;
+const response=await fetch(''+model.file+'?v=chassis-studies-1');if(!response.ok)throw Error('Model file unavailable');const raw=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text(),data=JSON.parse(raw),wheelMaterials=[];let triangles=0;
 const motionParts=[];const platter=new THREE.Group(),recordGroup=new THREE.Group();root.add(platter);platter.add(recordGroup);recordGroup.visible=false;
-// Fine directional machining detail, generated locally for the historical finishes.
-function machiningTexture(radial=false){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#eeeeee';ctx.fillRect(0,0,512,512);let seed=29;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-for(let i=0;i<700;i++){const shade=Math.round(220+random()*30);ctx.strokeStyle=`rgb(${shade},${shade},${shade})`;ctx.lineWidth=.35+random()*.45;ctx.beginPath();if(radial){ctx.arc(256,256,random()*365,0,Math.PI*2)}else{const y=random()*512;ctx.moveTo(0,y);ctx.lineTo(512,y)}ctx.stroke()}const texture=new THREE.CanvasTexture(c);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture}
-const brushedFinish=model.sourceMaterials?machiningTexture():null,turnedFinish=model.sourceMaterials?machiningTexture(true):null;
-function historicalFinish(mat,m,ob){
- const acrylic=/acrylic|clear cover/i.test(m.name),metal=m.metal>.5,original=model.finishProfile==='original-brushed';
- mat.color.setRGB(...m.color);mat.metalness=m.metal;mat.roughness=m.rough;mat.specularIntensity=original?1:.3;mat.envMapIntensity=original?.85:.25;mat.transmission=0;mat.transparent=false;mat.opacity=1;mat.depthWrite=true;mat.side=THREE.FrontSide;
- if(metal){mat.roughness=original?(/chrome|polished/i.test(m.name)?.22:.34):.52;mat.roughnessMap=/concentric tool marks/i.test(m.name)?turnedFinish:brushedFinish;mat.envMapIntensity=original?1:.25;}
- if(acrylic){const brown=/dark brown/i.test(m.name),smoked=/black smoked|smoke grey/i.test(m.name);mat.metalness=0;mat.color.setRGB(1,1,1);mat.roughness=original?.065:.16;mat.transmission=original?.98:.88;mat.thickness=/D4|drive pulley/i.test(ob.name)?.019:.0095;mat.ior=1.49;mat.envMapIntensity=original?.75:.18;mat.attenuationColor.setRGB(...(brown?[.16,.047,.012]:smoked?[.12,.14,.13]:[.97,.99,1]));mat.attenuationDistance=brown?.012:smoked?.018:.8;}
- // Let the other layers show through without washing the smoked plates out.
- if(dark02&&/black smoked/i.test(m.name)){
-  mat.color.setRGB(.009,.012,.014);mat.transmission=0;mat.transparent=true;
-  mat.opacity=.77;mat.depthWrite=false;mat.roughness=.24;mat.specularIntensity=.36;mat.envMapIntensity=.32;
- }
- if(dark02&&/^(?:G\.[123] Record support insert|E Rotating PTFE thrust bearing and record locator)$/.test(ob.name)){
-  mat.color.setRGB(.024,.028,.031);mat.roughness=.52;mat.metalness=0;mat.envMapIntensity=.36;
- }
- if(dark02&&metal){mat.envMapIntensity=.43;mat.roughness=.48;}
- // Composite original acrylic layers directly: screen-space refraction cannot see other glass layers.
- if(original&&acrylic){const brown=/dark brown/i.test(m.name);mat.transmission=0;mat.transparent=true;mat.depthWrite=false;mat.opacity=brown?.88:1;mat.color.setRGB(...(brown?[.055,.018,.006]:[.58,.65,.68]));mat.roughness=.11;mat.specularIntensity=.45;mat.envMapIntensity=.32;
-  if(!brown){
-   // Give the clear platter and drive wheel more body without brightening grazing reflections.
-   mat.opacity=/^D[14] /.test(ob.name)?.38:.28;
-   mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat acrylicFresnel = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);\ndiffuseColor.a = mix(diffuseColor.a, 0.68, acrylicFresnel);')};mat.customProgramCacheKey=()=> 'original-layered-acrylic-v2';}
- }
- if(!acrylic&&m.trans>.5){mat.transmission=.8;mat.thickness=.003;mat.ior=1.45;mat.roughness=.12;}
-}
-function machiningUV(geo){geo.computeBoundingBox();const box=geo.boundingBox,c=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),diameter=Math.max(size.x,size.z,.001),p=geo.attributes.position,n=geo.attributes.normal,uv=[];
- for(let i=0;i<p.count;i++){const x=p.getX(i)-c.x,z=p.getZ(i)-c.z;if(Math.abs(n.getY(i))>.7)uv.push(x/diameter+.5,z/diameter+.5);else uv.push(Math.atan2(z,x)/(2*Math.PI)+.5,(p.getY(i)-box.min.y)/.008)}geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));}
-function createMesh(ob){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(typed(ob.position,Float32Array),3));geo.setAttribute('normal',new THREE.BufferAttribute(typed(ob.normal,Float32Array),3));let indices=[],offset=0;for(const g of ob.groups){let ids=typed(g.index,Uint32Array);for(let v of ids)indices.push(v);geo.addGroup(offset,ids.length,g.material);offset+=ids.length}geo.setIndex(indices);if(model.sourceMaterials)machiningUV(geo);triangles+=indices.length/3;const mats=ob.materials.map(m=>{let isWheel=/flywheel|drive pulley/i.test(ob.name),smoke=m.trans>.5;const isMetal=/metal|steel|aluminium|graphite machining|powder coat|tin-plated/i.test(m.name),isAccent=/green|LED accent/i.test(m.name),isAcrylic=/acrylic|smoke grey/i.test(m.name),isRubber=/neoprene|elastomer|rubber|PTFE record|cradle/i.test(m.name);let color=new THREE.Color().setRGB(...m.color);
+function createMesh(ob){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(typed(ob.position,Float32Array),3));geo.setAttribute('normal',new THREE.BufferAttribute(typed(ob.normal,Float32Array),3));let indices=[],offset=0;for(const g of ob.groups){let ids=typed(g.index,Uint32Array);for(let v of ids)indices.push(v);geo.addGroup(offset,ids.length,g.material);offset+=ids.length}geo.setIndex(indices);triangles+=indices.length/3;const mats=ob.materials.map(m=>{let isWheel=/flywheel|drive pulley/i.test(ob.name),smoke=m.trans>.5;const isMetal=m.metal>.5||/metal|steel|aluminium|graphite machining|powder coat|tin-plated/i.test(m.name),isAccent=/green|LED accent/i.test(m.name),isAcrylic=/acrylic|smoke grey/i.test(m.name),isRubber=/neoprene|elastomer|rubber|PTFE record|cradle/i.test(m.name);let color=new THREE.Color().setRGB(...m.color);
 if(/Vinyl/i.test(m.name))color.setRGB(.012,.016,.014);else if(/Record label/i.test(m.name))color.setRGB(.12,.20,.15);else if(isMetal)color.setRGB(.085,.085,.085);else if(isAccent)color.setRGB(.24,.40,.29);else if(isAcrylic)color.setRGB(.29,.40,.33);else if(isRubber)color.setRGB(.022,.027,.024);
 const mat=new THREE.MeshPhysicalMaterial({color,metalness:0,roughness:isMetal?.62:isAcrylic?.16:smoke?.38:.8,transmission:smoke?(isAcrylic?.85:isAccent?.22:.32):0,thickness:smoke?.012:0,ior:1.45,envMapIntensity:.07,clearcoat:0,specularIntensity:.12,side:THREE.DoubleSide});
-if(isAccent&&m.strength>0){mat.emissive.setRGB(.055,.12,.075);mat.emissiveIntensity=.08}if(isWheel){mat.color.setRGB(.045,.11,.07);mat.transmission=0;mat.roughness=.48;mat.emissiveIntensity=0}else if(isAcrylic){mat.transmission=0;mat.transparent=true;mat.opacity=/edges/i.test(m.name)?.62:.44;mat.depthWrite=false;mat.side=THREE.FrontSide}if(ob.name==='R Level target ring')mat.color.setRGB(.045,.07,.055);if(model.sourceMaterials)historicalFinish(mat,m,ob);mat.name=m.name;if(isWheel)wheelMaterials.push(mat);return mat});const mesh=new THREE.Mesh(geo,mats);mesh.name=ob.name;
-if(model.finishProfile==='original-brushed'&&ob.materials.some(m=>/clear cast acrylic/i.test(m.name))&&/^D[134]/.test(ob.name)){const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo,35),new THREE.LineBasicMaterial({color:0x6e7d7f,transparent:true,opacity:.38,depthWrite:false}));edges.name='Acrylic edge definition';mesh.add(edges)}
+if(isAccent&&m.strength>0){mat.emissive.setRGB(.055,.12,.075);mat.emissiveIntensity=.08}if(isWheel){mat.color.setRGB(.045,.11,.07);mat.transmission=0;mat.roughness=.48;mat.emissiveIntensity=0}else if(isAcrylic){mat.transmission=0;mat.transparent=true;mat.opacity=/edges/i.test(m.name)?.62:.44;mat.depthWrite=false;mat.side=THREE.FrontSide}if(ob.name==='R Level target ring')mat.color.setRGB(.045,.07,.055);mat.name=m.name;if(isWheel)wheelMaterials.push(mat);return mat});const mesh=new THREE.Mesh(geo,mats);mesh.name=ob.name;
+// Outline only the three acrylic chassis plates, without triangulation or a wireframe.
+if(/^D[123] /.test(ob.name)){
+ const outline=new THREE.LineSegments(new THREE.EdgesGeometry(geo,35),new THREE.LineBasicMaterial({color:0x52695e,transparent:true,opacity:.60,depthWrite:false}));
+ outline.name='Chassis contour';mesh.add(outline);
+}
 return mesh}
 
 for(const ob of data){if(/^(Motor lead|DC input lead|Tonearm signal cable)/i.test(ob.name))continue;const mesh=createMesh(ob);mesh.userData.explodeY=ob.explode_y||0;motionParts.push(mesh);(ob.rotating?platter:root).add(mesh)}
@@ -120,7 +86,7 @@ function applyExplosion(amount,adjustCamera=true){
 function resize(){renderer.setSize(stage.clientWidth,stage.clientHeight);camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();const previousFit=fitDistance;fitDistance=referenceFitDistance*Math.max(1,.80/camera.aspect);distance*=fitDistance/previousFit;dirty=true}new ResizeObserver(resize).observe(stage);resize();
 function view(name){pan.set(0,targetY+explodeAmount*recordExplodeY*.5,0);distance=fitDistance*(1+.65*explodeAmount);if(name==='psu'){pan.set(0,size.y*.3,0);distance=fitDistance*.6;polar=1.8;azimuth=-.30}else if(name==='top'){polar=.015;azimuth=0}else if(name==='side'){polar=Math.PI/2;azimuth=-1.4;distance=fitDistance*(1+.65*explodeAmount)*1.1}else if(name==='under'){polar=2.6;azimuth=.55}else if(name==='opposite'){polar=1.16;azimuth=-.58}else{polar=1.34;azimuth=-.49}document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));dirty=true}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>view(b.dataset.view);
-$('explode').onclick=()=>{explodeTarget=explodeTarget?0:1;$('explode').setAttribute('aria-pressed',String(Boolean(explodeTarget)));$('explode').textContent=explodeTarget?'Assemble':'Explode';dirty=true};$('spin').onclick=()=>{spinning=!spinning;$('spin').setAttribute('aria-pressed',String(spinning));$('spin').textContent=spinning?'Pause platter':'Spin platter';dirty=true};$('record').onclick=()=>{recordGroup.visible=!recordGroup.visible;$('record').setAttribute('aria-pressed',String(recordGroup.visible));$('record').textContent=recordGroup.visible?'Hide record':'Show record';dirty=true};$('orbit').onclick=()=>{orbit=!orbit;$('orbit').setAttribute('aria-pressed',String(orbit));dirty=true};$('reset').onclick=()=>{orbit=false;spinning=false;platter.rotation.y=0;explodeTarget=0;applyExplosion(0,false);$('explode').setAttribute('aria-pressed','false');$('explode').textContent='Explode';$('spin').setAttribute('aria-pressed','false');$('spin').textContent='Spin platter';$('orbit').setAttribute('aria-pressed','false');view('perspective')};
+$('explode').onclick=()=>{explodeTarget=explodeTarget?0:1;$('explode').setAttribute('aria-pressed',String(Boolean(explodeTarget)));$('explode').textContent=explodeTarget?'Assemble':'Explode';dirty=true};$('spin').onclick=()=>{spinning=!spinning;$('spin').setAttribute('aria-pressed',String(spinning));$('spin').textContent=spinning?'Pause':'Spin';dirty=true};$('record').onclick=()=>{recordGroup.visible=!recordGroup.visible;$('record').setAttribute('aria-pressed',String(recordGroup.visible));$('record').textContent='Record';dirty=true};$('orbit').onclick=()=>{orbit=!orbit;$('orbit').setAttribute('aria-pressed',String(orbit));dirty=true};$('reset').onclick=()=>{orbit=false;spinning=false;platter.rotation.y=0;explodeTarget=0;applyExplosion(0,false);$('explode').setAttribute('aria-pressed','false');$('explode').textContent='Explode';$('spin').setAttribute('aria-pressed','false');$('spin').textContent='Spin';$('orbit').setAttribute('aria-pressed','false');view('perspective')};
 function draw(){
 // Shift the framing upward during explosion without moving component geometry.
 const width=stage.clientWidth,height=stage.clientHeight;

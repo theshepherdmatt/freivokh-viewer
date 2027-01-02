@@ -1,56 +1,72 @@
 [
   {
     "id": "original",
-    "label": "Ken’s Transcriptor · Model 01",
+    "label": "01 — As per Ken’s drawings",
     "file": "model-original.json.gz",
     "explode": false,
-    "sourceMaterials": true,
+    "sourceMaterials": false,
     "source": "model-master/transcriptor-original-model-01/Transcriptor-Original-Model-01.blend",
-    "stage": "Original design · 3D reconstruction",
-    "note": "Reconstructed from Ken Freivokh’s original thesis drawings and measurements. The tonearm and some details are interpreted from photographs.",
-    "finishProfile": "original-brushed"
-  },
-  {
-    "id": "model02",
-    "label": "Model 02 · Dark Mode",
-    "file": "model-02.json.gz",
-    "explode": false,
-    "sourceMaterials": true,
-    "source": "model-master/transcriptor-model-02/Transcriptor-Model-02-Dark-Mode.blend",
-    "stage": "Finish development",
-    "note": "The rounded Transcriptor chassis explored in smoked black acrylic and charcoal metal, with green control accents.",
-    "finishProfile": "dark-satin"
+    "stage": "The reference design",
+    "note": "As per Ken’s drawings — reconstructed in 3D, with the Transcriptor tonearm.\nAcrylic: 6.35 mm fixed plate; 9.525 mm sprung plate and platter. Flywheel: Ø160.34 × 19.05 mm.",
+    "finishProfile": "modular-matte",
+    "question": "Establish the original chassis outline and proportions as the reference for the studies.",
+    "archive": false,
+    "caption": "As per Ken’s drawings — reconstructed in 3D, with the Transcriptor tonearm.\nAcrylic: 6.35 mm fixed plate; 9.525 mm sprung plate and platter. Flywheel: Ø160.34 × 19.05 mm."
   },
   {
     "id": "model03",
-    "label": "Model 03 · Straight Ended Chassis",
+    "label": "02 — Straightened ends",
     "file": "model-03.json.gz",
     "explode": false,
-    "sourceMaterials": true,
+    "sourceMaterials": false,
     "source": "model-master/transcriptor-model-03/Transcriptor-Model-03-Straight-Ended-Chassis.blend",
-    "stage": "Chassis development",
-    "note": "Straight chassis ends developed following Ken’s suggestion, with a revised tonearm and dark finishes.",
-    "finishProfile": "dark-satin"
+    "stage": "Exploring the outline",
+    "note": "Straightened chassis ends, following Ken’s suggestion, and a new tonearm.\nSame acrylic thicknesses and flywheel dimensions as the original.",
+    "finishProfile": "modular-matte",
+    "question": "Explore how straight ends change the character of the original rounded chassis.",
+    "archive": false,
+    "caption": "Straightened chassis ends, following Ken’s suggestion, and a new tonearm.\nSame acrylic thicknesses and flywheel dimensions as the original."
   },
   {
     "id": "v2",
-    "label": "Modular Master V2",
+    "label": "03 — 12 mm acrylic",
     "file": "model-v2.json.gz",
     "explode": true,
     "sourceMaterials": false,
     "motorRoute": "motor-lead-route.json",
-    "stage": "Modular development",
-    "note": "The design developed into a linked component assembly, with an exploded view of the suspension, bearing, platter and motor.",
-    "finishProfile": "modular-matte"
+    "stage": "Developing the construction",
+    "note": "Straight-ended chassis and new tonearm, with all three acrylic plates increased to 12 mm.\nFlywheel retained at Ø160.34 × 19.05 mm.",
+    "finishProfile": "modular-matte",
+    "question": "Explore how the chassis and its component assemblies fit together.",
+    "archive": false,
+    "caption": "Straight-ended chassis and new tonearm, with all three acrylic plates increased to 12 mm.\nFlywheel retained at Ø160.34 × 19.05 mm."
   },
   {
     "id": "v33",
-    "label": "Modular Master V3.3",
+    "label": "04 — Control and motor layout study",
     "file": "model-v3.json.gz",
     "explode": true,
     "sourceMaterials": false,
-    "stage": "Latest development",
-    "note": "The latest modular study, with 12 mm acrylic plates, revised suspension caps and a pillar collar control.",
-    "finishProfile": "modular-matte"
+    "stage": "Proposal for discussion",
+    "note": "A possible direction for discussion with Ken. Research into transparent turntables suggested grouping power and speed controls at the tonearm base — the operating area — perhaps in a twisting collar.\nThat still needs a wire to the motor, which prompted exploring a motor position closer to the controls. This model explores that idea; it proposes a change to Ken’s layout, rather than a settled revision.\nRetains the new tonearm used in studies 02 and 03.",
+    "finishProfile": "modular-matte",
+    "question": "Could grouping the controls and motor simplify the layout?",
+    "archive": false,
+    "caption": "A possible direction for discussion with Ken. Research into transparent turntables suggested grouping power and speed controls at the tonearm base — the operating area — perhaps in a twisting collar.\nThat still needs a wire to the motor, which prompted exploring a motor position closer to the controls. This model explores that idea; it proposes a change to Ken’s layout, rather than a settled revision.\nRetains the new tonearm used in studies 02 and 03.",
+    "dimensionalNote": "The 12 mm acrylic required changes through the chassis stack, suspension and bearing assembly, including an extended tonearm pillar to maintain the arm-to-record relationship. Chassis end outlines were also extended by 2 mm.\nSuspension rods: 80 → 83 mm. Motor spacers: 24.532 → 27.532 mm. Flywheel-to-platter spacer: 27.415 → 28.400 mm. Bearing housing: 64.880 → 74.260 mm. Spindle including tip: 101.710 → 111.620 mm, with a revised lower datum.\nThe flywheel itself stays Ø160.34 × 19.05 mm. These changes were already developed for the 12 mm assembly in study 03 and are carried into this layout study."
+  },
+  {
+    "id": "model02",
+    "label": "Archive — Dark Mode",
+    "file": "model-02.json.gz",
+    "explode": false,
+    "sourceMaterials": false,
+    "source": "model-master/transcriptor-model-02/Transcriptor-Model-02-Dark-Mode.blend",
+    "stage": "Earlier finish study",
+    "note": "Earlier variation of the rounded chassis.",
+    "finishProfile": "modular-matte",
+    "question": "Retained for existing links; the main sequence focuses on changes to shape and construction.",
+    "archive": true,
+    "caption": "Earlier variation of the rounded chassis."
   }
 ]
